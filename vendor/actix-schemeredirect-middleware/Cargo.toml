@@ -13,4 +13,4 @@ futures-core = "0.3.17"
 log = "0.4.11"
 
 [dev-dependencies]
-actix-rt = "1"
+actix-rt = "2"
