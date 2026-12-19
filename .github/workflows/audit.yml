@@ -1,0 +1,51 @@
+name: "Audit: cargo-deny, cargo-machete, jscpd"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cargo-deny:
+    name: cargo-deny (advisories, bans, licenses, sources)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df # v2.91.4
+        with:
+          tool: cargo-deny
+      - name: Run cargo-deny
+        run: cargo deny check advisories bans licenses sources
+
+  cargo-machete:
+    name: cargo-machete (unused Cargo.toml deps)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df # v2.91.4
+        with:
+          tool: cargo-machete
+      - name: Run cargo-machete
+        run: cargo machete --with-metadata
+
+  jscpd:
+    name: jscpd (cross-crate duplicate code)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Run jscpd on production Rust sources
+        run: |
+          npx --yes jscpd \
+            --min-lines 12 \
+            --min-tokens 80 \
+            --format rust \
+            --ignore "**/target/**,**/*tests*.rs,**/*_test.rs,**/tests/**,**/benches/**,**/examples/**" \
+            --reporters console \
+            src
