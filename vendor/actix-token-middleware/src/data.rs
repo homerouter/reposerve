@@ -1,8 +1,8 @@
 use crate::result::{Error, Result};
 
 use awc::Client;
-use jsonwebkey as jwk;
 use jsonwebtoken as jwt;
+use jsonwebtoken::jwk::Jwk;
 use serde::Deserialize;
 use serde_json::Value;
 use serde_vecmap::vecmap;
@@ -14,7 +14,7 @@ pub struct Jwt {
 	jwks: String,
 	// keys
 	#[serde(skip)]
-	keys: Vec<jwk::JsonWebKey>,
+	keys: Vec<Jwk>,
 	// claims to validate the JWT tokens against
 	#[serde(default)]
 	#[serde(with = "vecmap")]
@@ -57,10 +57,10 @@ impl Jwt {
 	}
 
 	/// Return the JsonWebKey corresponding to the given kid
-	fn get_key(&self, kid: &str) -> Option<&jwk::JsonWebKey> {
+	fn get_key(&self, kid: &str) -> Option<&Jwk> {
 		self.keys
 			.iter()
-			.find(|k| k.key_id.as_ref().filter(|id| *id == kid).is_some())
+			.find(|k| k.common.key_id.as_deref() == Some(kid))
 	}
 
 	/// Check the jwt (expiration, signature, ...)
@@ -71,8 +71,11 @@ impl Jwt {
 			.get_key(&kid)
 			.ok_or_else(|| Error::KeyNotFound(kid.to_owned()))?;
 		// prefer the key alg to the jwt alg
-		let validation = jwt::Validation::new(key.algorithm.unwrap().into());
-		jwt::decode::<Value>(jwt, &key.key.to_decoding_key(), &validation).map_err(Error::JwtError)
+		let key_alg = key.common.key_algorithm.ok_or(Error::NoKeyAlgorithm)?;
+		let alg = jwt::Algorithm::try_from(key_alg).map_err(Error::JwtError)?;
+		let validation = jwt::Validation::new(alg);
+		let decoding_key = jwt::DecodingKey::from_jwk(key).map_err(Error::JwtError)?;
+		jwt::decode::<Value>(jwt, &decoding_key, &validation).map_err(Error::JwtError)
 	}
 
 	/// Ensure that all claims are present in the token with expected values
@@ -98,7 +101,7 @@ impl Jwt {
 #[derive(Debug, Deserialize, Clone)]
 /// Deserialise keys from a jwks endpoint response
 struct Jwks {
-	keys: Vec<jwk::JsonWebKey>,
+	keys: Vec<Jwk>,
 }
 
 impl Jwks {

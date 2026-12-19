@@ -4,6 +4,7 @@ description = "Simple Alpine Linux packages server you can use to consume and up
 version = "0.7.4"
 authors = ["Éric BURGHARD <eric.burghard@itsufficient.me>"]
 edition = "2021"
+license = "MIT OR Apache-2.0"
 
 [dependencies]
 actix-files = "0.7"
@@ -12,7 +13,7 @@ actix-web = { version = "4", default-features = false, features = ["rustls-0_23"
 rustls = "0.23"
 anyhow = "1.0"
 argh = "0.1"
-chrono = "0.4"
+time = { version = "0.3", features = ["formatting", "macros"] }
 env_logger = "0.11"
 futures = "0.3"
 log = "0.4"

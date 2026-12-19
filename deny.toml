@@ -4,6 +4,15 @@ all-features = false
 [advisories]
 version = 2
 yanked = "warn"
+ignore = [
+    # h2 0.3.27: actix-http/awc pin h2 ^0.3.27 and there is no patched
+    # 0.3.x release (fix shipped only in h2 0.4.16+, incompatible with
+    # actix). Server-side HTTP/2 is not enabled (actix-web is built
+    # without the http2 feature); h2 is only pulled in by the awc client
+    # fetching the operator-configured JWKS endpoint. Revisit when actix
+    # moves to h2 0.4 or awc is replaced.
+    { id = "RUSTSEC-2026-0258", reason = "actix pins h2 ^0.3.27, no patched 0.3.x; server http2 disabled, h2 only via awc JWKS client" },
+]
 
 [licenses]
 version = 2
@@ -15,11 +24,8 @@ allow = [
     "BSL-1.0",
     "CC0-1.0",
     "CDLA-Permissive-2.0",
-    "GPL-3.0-only",
     "ISC",
     "MIT",
-    "MPL-2.0",
-    "OpenSSL",
     "Unicode-3.0",
     "Unlicense",
     "Zlib",

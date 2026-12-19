@@ -1,15 +1,15 @@
 use actix_files::Directory;
 use actix_web::{dev::ServiceResponse, HttpRequest, HttpResponse};
-use chrono::{offset::Utc, DateTime};
 use percent_encoding::{utf8_percent_encode, CONTROLS};
 use size_format::SizeFormatterBinary;
 use std::{fmt::Write, io, path::Path};
+use time::{macros::format_description, OffsetDateTime};
 use v_htmlescape::escape_fmt as escape_html_entity;
 
 struct DirEntry {
 	name: String,
 	url: String,
-	dt: DateTime<Utc>,
+	dt: OffsetDateTime,
 	len: u64,
 	is_dir: bool,
 }
@@ -74,7 +74,12 @@ pub fn directory_listing(dir: &Directory, req: &HttpRequest) -> Result<ServiceRe
 				"<li><span><a href=\"{}\">{}</a></span><span>{}</span><span>{}B</span></li>",
 				entry.url,
 				entry.name,
-				entry.dt.format("%Y/%m/%d %T"),
+				entry
+					.dt
+					.format(format_description!(
+						"[year]/[month]/[day] [hour]:[minute]:[second]"
+					))
+					.unwrap_or_default(),
 				SizeFormatterBinary::new(entry.len)
 			);
 		}

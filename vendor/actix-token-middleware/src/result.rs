@@ -20,6 +20,8 @@ pub enum Error {
 	JwtHeaderError(#[source] jwt::errors::Error),
 	#[error("kid attibute must be specified in the jwt header")]
 	NoKid,
+	#[error("alg attribute must be specified in the jwk")]
+	NoKeyAlgorithm,
 	#[error("Unknown key id {0}")]
 	KeyNotFound(String),
 	#[error("Claim {0} is not in the token")]

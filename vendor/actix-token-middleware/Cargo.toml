@@ -4,17 +4,19 @@ description = "token middleware for protecting url under actix-web"
 authors = ["Éric BURGHARD <eric@itsufficient.me>"]
 version = "0.3.0"
 edition = "2021"
+license = "MIT OR Apache-2.0"
 
 [dependencies]
 actix-web = { version = "4", default-features = false, features = ["rustls-0_23"] }
 actix-utils = "3"
-jsonwebkey = { version = "0.4", features = ["jwt-convert"] }
-jsonwebtoken = { version = "10", features = ["rust_crypto"] }
+jsonwebtoken = { version = "12", features = ["rust_crypto"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
 serde-vecmap = "0.1.0"
-awc = { version = "3", features = ["rustls-0_23-webpki-roots"] }
+# default-features off: drops cookie (RUSTSEC-2026-0594) and compression;
+# the JWKS fetch needs neither
+awc = { version = "3", default-features = false, features = ["rustls-0_23-webpki-roots"] }
 
 [dev-dependencies]
 actix-rt = "2"
